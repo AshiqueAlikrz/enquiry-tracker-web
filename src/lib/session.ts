@@ -1,7 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { SESSION_COOKIE } from "./session-cookie";
+import { SESSION_COOKIE } from "./constants";
 
 export async function startSession(token: string, maxAge: number) {
   (await cookies()).set(SESSION_COOKIE, token, {
@@ -18,8 +17,6 @@ export async function endSession() {
 }
 
 /** Returns the token without judging it. The API verifies it on every request. */
-export async function requireToken() {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token) redirect("/login");
-  return token;
+export async function getToken() {
+  return (await cookies()).get(SESSION_COOKIE)?.value;
 }

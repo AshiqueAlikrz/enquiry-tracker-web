@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
+          // Browsers ignore this over plain HTTP, so local development is unaffected.
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
           { key: "Referrer-Policy", value: "same-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
