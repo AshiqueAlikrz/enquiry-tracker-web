@@ -1,6 +1,6 @@
 export const SESSION_COOKIE = "admin_session";
 
-export const ROUTES = { home: "/", login: "/login", admin: "/admin" } as const;
+export const ROUTES = { home: "/", login: "/login", admin: "/admin", knowledge: "/admin/knowledge" } as const;
 
 export const BRAND = {
   name: "Enquiries",

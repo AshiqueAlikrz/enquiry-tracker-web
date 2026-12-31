@@ -1,11 +1,14 @@
 "use client";
 
-import { Inbox } from "lucide-react";
+import { BookOpen, Inbox } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ROUTES } from "@/lib/constants";
 
-const links = [{ href: ROUTES.admin, label: "All Enquiries", icon: Inbox }];
+const links = [
+  { href: ROUTES.admin, label: "All Enquiries", icon: Inbox },
+  { href: ROUTES.knowledge, label: "Business Info", icon: BookOpen },
+];
 
 export function DashboardNav() {
   const pathname = usePathname();

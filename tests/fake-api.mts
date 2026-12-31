@@ -1,12 +1,13 @@
 import { createServer } from "node:http";
 import type { Enquiry } from "../src/features/enquiries/types/enquiry";
+import type { KnowledgeEntry } from "../src/features/knowledge/types/knowledge";
 import { INTERNAL_KEY, PASSWORD } from "./config.mts";
 
 /**
  * Stands in for enquiry-tracker-api. Every test has its own admin token, and each
  * token has its own enquiries, so tests can run at the same time.
  */
-type Account = { items: Enquiry[]; down?: boolean };
+type Account = { items: Enquiry[]; knowledge?: KnowledgeEntry[]; down?: boolean };
 const accounts = new Map<string, Account>();
 const submissions = new Map<string, unknown>();
 const PAGE_SIZE = 20;
@@ -60,6 +61,18 @@ function handle({ method, url, body, key, token = "" }: Call): Reply {
     const more = account.items.length > start + PAGE_SIZE;
     return { status: 200, body: { items, nextCursor: more ? items.at(-1)!.id : null } };
   }
+  const knowledge = (account.knowledge ??= []);
+  if (route === "GET /v1/knowledge") return { status: 200, body: { items: knowledge } };
+  if (route === "POST /v1/knowledge") {
+    const entry = { id: knowledge.length + 1, title: body.title, content: body.content };
+    knowledge.unshift(entry);
+    return { status: 201, body: { id: entry.id } };
+  }
+  if (method === "DELETE" && url.pathname.startsWith("/v1/knowledge/")) {
+    account.knowledge = knowledge.filter((entry) => !url.pathname.endsWith(`/${entry.id}`));
+    return { status: 204 };
+  }
+
   const id = /^\/v1\/enquiries\/([^/]+)\/triage$/.exec(url.pathname)?.[1];
   const enquiry = account.items.find((item) => item.id === id);
   if (method === "POST" && enquiry) {

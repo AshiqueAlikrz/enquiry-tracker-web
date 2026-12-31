@@ -14,6 +14,6 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
 /** Has no endpoints of its own: each feature adds them with injectEndpoints. */
 export const baseApi = createApi({
   baseQuery,
-  tagTypes: ["Enquiry"],
+  tagTypes: ["Enquiry", "Knowledge"],
   endpoints: () => ({}),
 });

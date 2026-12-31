@@ -1,6 +1,6 @@
 # Enquiry tracker: web
 
-The Next.js frontend: the public form (`/`), admin sign-in (`/login`), and enquiry list (`/admin`).
+The Next.js frontend: the public form (`/`), admin sign-in (`/login`), enquiry list (`/admin`) and the business information the AI uses (`/admin/knowledge`).
 It has no database access and gets everything from `enquiry-tracker-api`, whose README covers the architecture and decisions.
 
 ## Run it locally
@@ -30,10 +30,11 @@ src/
   app/                  routes only; pages put components together
     page.tsx            /       the public form
     (auth)/login/       /login
-    (dashboard)/admin/  /admin
-    api/enquiries/      called by RTK Query; adds the admin token and calls the API
+    (dashboard)/admin/  /admin and /admin/knowledge
+    api/                called by RTK Query; adds the admin token and calls the API
   features/             one folder per feature
     enquiries/          components, actions.ts (public form), enquiries-api.ts (RTK Query), types/
+    knowledge/          business information: components, knowledge-api.ts, types/
     auth/               login form, logout button, actions.ts, types/
   components/           shared by all features
     ui/                 shadcn/ui, added with `npx shadcn add <name>`
