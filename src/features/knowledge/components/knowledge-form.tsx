@@ -34,14 +34,14 @@ export function KnowledgeForm() {
           name="title"
           required
           maxLength={120}
-          placeholder="Website prices"
+          placeholder="Doctor home visit"
         />
         <TextareaField
           label="Information"
           name="content"
           required
           maxLength={3000}
-          placeholder="A 5-page website costs from $500."
+          placeholder="A doctor visit costs from AED 249."
         />
         <Notice message={error && errorMessage(error)} />
         <Button type="submit" size="lg" className="h-11" disabled={isLoading} aria-busy={isLoading}>
