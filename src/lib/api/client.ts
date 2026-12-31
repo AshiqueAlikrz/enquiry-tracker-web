@@ -18,6 +18,7 @@ export async function callApi<T>(path: string, options: ApiOptions = {}): Promis
   const clientIp = process.env.VERCEL ? forwardedFor?.split(",")[0]?.trim() : undefined;
   const url = new URL(path, requireEnv("API_URL"));
   const internalKey = requireEnv("INTERNAL_API_KEY");
+  const isFile = body instanceof Blob;
 
   try {
     const res = await fetch(url, {
@@ -26,9 +27,9 @@ export async function callApi<T>(path: string, options: ApiOptions = {}): Promis
         "x-internal-key": internalKey,
         ...(clientIp && { "x-client-ip": clientIp }),
         ...(token && { authorization: `Bearer ${token}` }),
-        ...(body !== undefined && { "content-type": "application/json" }),
+        ...(body !== undefined && { "content-type": isFile ? "application/pdf" : "application/json" }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isFile ? body : JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(25_000),
     });

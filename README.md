@@ -1,6 +1,6 @@
 # Enquiry tracker: web
 
-The Next.js frontend: the public form (`/`), admin sign-in (`/login`), enquiry list (`/admin`) and the business information the AI uses (`/admin/knowledge`).
+The Next.js frontend: the public form (`/`), admin sign-in (`/login`), enquiry list (`/admin`) and the business information the AI uses, typed or from PDFs (`/admin/knowledge`).
 It has no database access and gets everything from `enquiry-tracker-api`, whose README covers the architecture and decisions.
 
 ## Run it locally

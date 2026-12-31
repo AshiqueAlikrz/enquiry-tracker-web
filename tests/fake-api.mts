@@ -1,13 +1,13 @@
 import { createServer } from "node:http";
 import type { Enquiry } from "../src/features/enquiries/types/enquiry";
-import type { KnowledgeEntry } from "../src/features/knowledge/types/knowledge";
+import type { KnowledgeEntry, KnowledgeFile } from "../src/features/knowledge/types/knowledge";
 import { INTERNAL_KEY, PASSWORD } from "./config.mts";
 
 /**
  * Stands in for enquiry-tracker-api. Every test has its own admin token, and each
  * token has its own enquiries, so tests can run at the same time.
  */
-type Account = { items: Enquiry[]; knowledge?: KnowledgeEntry[]; down?: boolean };
+type Account = { items: Enquiry[]; knowledge?: KnowledgeEntry[]; files?: KnowledgeFile[]; down?: boolean };
 const accounts = new Map<string, Account>();
 const submissions = new Map<string, unknown>();
 const PAGE_SIZE = 20;
@@ -62,7 +62,19 @@ function handle({ method, url, body, key, token = "" }: Call): Reply {
     return { status: 200, body: { items, nextCursor: more ? items.at(-1)!.id : null } };
   }
   const knowledge = (account.knowledge ??= []);
-  if (route === "GET /v1/knowledge") return { status: 200, body: { items: knowledge } };
+  const files = (account.files ??= []);
+  const name = url.searchParams.get("name") ?? "";
+  if (route === "PUT /v1/knowledge/files") {
+    if (!body.pdf?.startsWith("%PDF")) return error(400, "This file could not be read");
+    const file = { name, parts: 2 };
+    account.files = [...files.filter((other) => other.name !== name), file];
+    return { status: 200, body: file };
+  }
+  if (route === "DELETE /v1/knowledge/files") {
+    account.files = files.filter((file) => file.name !== name);
+    return { status: 204 };
+  }
+  if (route === "GET /v1/knowledge") return { status: 200, body: { items: knowledge, files } };
   if (route === "POST /v1/knowledge") {
     const entry = { id: knowledge.length + 1, title: body.title, content: body.content };
     knowledge.unshift(entry);
@@ -85,10 +97,11 @@ function handle({ method, url, body, key, token = "" }: Call): Reply {
 createServer(async (req, res) => {
   let text = "";
   for await (const chunk of req) text += chunk;
+  const isPdf = req.headers["content-type"] === "application/pdf";
   const { status, body } = handle({
     method: req.method ?? "GET",
     url: new URL(req.url ?? "/", "http://localhost"),
-    body: text ? JSON.parse(text) : {},
+    body: isPdf ? { pdf: text } : text ? JSON.parse(text) : {},
     key: req.headers["x-internal-key"]?.toString(),
     token: req.headers.authorization?.replace("Bearer ", ""),
   });

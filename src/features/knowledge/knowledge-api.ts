@@ -1,9 +1,9 @@
 import { baseApi } from "@/lib/store/base-api";
-import type { KnowledgeEntry, NewKnowledgeEntry } from "./types/knowledge";
+import type { Knowledge, KnowledgeFile, NewKnowledgeEntry } from "./types/knowledge";
 
 const knowledgeApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getKnowledge: build.query<{ items: KnowledgeEntry[] }, void>({
+    getKnowledge: build.query<Knowledge, void>({
       query: () => "/knowledge",
       providesTags: ["Knowledge"],
     }),
@@ -15,8 +15,27 @@ const knowledgeApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/knowledge/${id}`, method: "DELETE" }),
       invalidatesTags: ["Knowledge"],
     }),
+    uploadFile: build.mutation<KnowledgeFile, File>({
+      query: (file) => ({
+        url: "/knowledge/files",
+        method: "PUT",
+        params: { name: file.name },
+        headers: { "content-type": "application/pdf" },
+        body: file,
+      }),
+      invalidatesTags: ["Knowledge"],
+    }),
+    deleteFile: build.mutation<null, string>({
+      query: (name) => ({ url: "/knowledge/files", method: "DELETE", params: { name } }),
+      invalidatesTags: ["Knowledge"],
+    }),
   }),
 });
 
-export const { useGetKnowledgeQuery, useAddKnowledgeMutation, useDeleteKnowledgeMutation } =
-  knowledgeApi;
+export const {
+  useGetKnowledgeQuery,
+  useAddKnowledgeMutation,
+  useDeleteKnowledgeMutation,
+  useUploadFileMutation,
+  useDeleteFileMutation,
+} = knowledgeApi;
